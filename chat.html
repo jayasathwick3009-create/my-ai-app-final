@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Resume Chat</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .chat-container {
+      width: 400px;
+      height: 600px;
+      background: #1e293b;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 15px;
+      background: #020617;
+      text-align: center;
+      font-weight: bold;
+      color: #22c55e;
+    }
+
+    .messages {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+    }
+
+    .message {
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 10px;
+      max-width: 75%;
+      word-wrap: break-word;
+    }
+
+    .user {
+      background: #2563eb;
+      color: white;
+      margin-left: auto;
+    }
+
+    .bot {
+      background: #334155;
+      color: white;
+      margin-right: auto;
+    }
+
+    .input-area {
+      display: flex;
+      padding: 10px;
+      background: #020617;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      margin-left: 10px;
+      padding: 10px 15px;
+      background: #22c55e;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #16a34a;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="chat-container">
+  <div class="header">AI Resume Chat 🤖</div>
+
+  <div class="messages" id="messages"></div>
+
+  <div class="input-area">
+    <input id="question" placeholder="Ask something..." />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<script>
+async function sendMessage() {
+  let input = document.getElementById("question");
+  let msg = input.value;
+
+  if (!msg) return;
+
+  addMessage(msg, "user");
+
+  try {
+    let response = await fetch("http://98.93.212.48:8000/ask-resume", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ question: msg })
+    });
+
+    let data = await response.json();
+
+    addMessage(data.answer || data.error, "bot");
+
+  } catch (error) {
+    addMessage("Error connecting to server ❌", "bot");
+  }
+
+  input.value = "";
+}
+
+function addMessage(text, type) {
+  let div = document.createElement("div");
+  div.className = "message " + type;
+  div.innerText = text;
+
+  document.getElementById("messages").appendChild(div);
+
+  // auto scroll
+  document.getElementById("messages").scrollTop =
+    document.getElementById("messages").scrollHeight;
+}
+</script>
+
+</body>
+</html>
